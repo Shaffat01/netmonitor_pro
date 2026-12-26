@@ -1,0 +1,35 @@
+"""
+Windows Desktop Notification Module
+Sends real Windows toast notifications with sound when nodes go DOWN/UP
+"""
+import platform
+import threading
+
+IS_WINDOWS = platform.system().lower() == 'windows'
+
+
+def _play_alert_sound():
+    """Play Windows system sound for alerts."""
+    if not IS_WINDOWS:
+        return
+    try:
+        import winsound
+        # Windows Exclamation sound
+        winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
+    except Exception:
+        pass
+
+
+def _play_up_sound():
+    """Play Windows system sound for recovery."""
+    if not IS_WINDOWS:
+        return
+    try:
+        import winsound
+        # Windows Asterisk sound (positive)
+        winsound.MessageBeep(winsound.MB_ICONASTERISK)
+    except Exception:
+        pass
+
+
+
