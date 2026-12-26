@@ -1,0 +1,11 @@
+# ---- Runtime dependencies actually imported by the app ----
+# (pysnmp / pandas / plotly / plyer / openpyxl are in the original
+#  requirements.txt but are never imported by app.py or monitor.py,
+#  so they are left out to keep the image small and buildable on Linux.)
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+SQLAlchemy==2.0.43
+APScheduler==3.10.4
+flask-apscheduler==1.13.1
+icmplib==3.0.4
+waitress==3.0.2

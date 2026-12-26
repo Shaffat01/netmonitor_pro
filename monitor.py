@@ -7,6 +7,22 @@ from datetime import datetime
 from icmplib import async_multiping, ping as sync_ping
 from models import db, Node, DowntimeLog
 
+# ============ DESKTOP NOTIFICATIONS ============
+# On Windows the optional win_notify module shows real toast notifications.
+# On Linux / Docker it is not available, so we log the alert instead of
+# raising NameError inside the monitor thread.
+try:
+    from win_notify import notify_node_down, notify_node_up, notify_warning
+except Exception:
+    def notify_node_down(node_name, ip_address):
+        print(f"[ALERT] Node DOWN -> {node_name} ({ip_address})", flush=True)
+
+    def notify_node_up(node_name, ip_address):
+        print(f"[RECOVERED] Node UP -> {node_name} ({ip_address})", flush=True)
+
+    def notify_warning(node_name, ip_address):
+        print(f"[WARNING] {node_name} ({ip_address})", flush=True)
+
 class NetworkMonitor:
     def __init__(self, app=None):
         self.app = app

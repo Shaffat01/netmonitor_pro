@@ -1,14 +1,23 @@
 import sys
-import ctypes
+import platform
+
+IS_WINDOWS = platform.system().lower() == 'windows'
+
 
 def is_admin():
-    """Check if the script is running with administrator privileges."""
+    """Check if the script is running with administrator privileges (Windows only)."""
+    if not IS_WINDOWS:
+        # Linux / Docker: raw ICMP is granted via the container's NET_RAW capability.
+        return True
     try:
+        import ctypes
         return ctypes.windll.shell32.IsUserAnAdmin()
-    except:
+    except Exception:
         return False
 
-if not is_admin():
+
+if IS_WINDOWS and not is_admin():
+    import ctypes
     print("[INIT] Requesting Administrator Privileges...")
     # Re-launch script with Admin privileges
     ctypes.windll.shell32.ShellExecuteW(

@@ -1,0 +1,57 @@
+# =========================================================
+#  NetMonitor Pro - docker compose
+#  Run:  docker compose up -d --build      -> http://localhost:3000
+#  Logs: docker compose logs -f
+#  Stop: docker compose down
+# =========================================================
+services:
+  netmonitor:
+    build: .
+    image: netmonitor-pro:latest
+    container_name: netmonitor-pro
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      TZ: Asia/Dhaka
+      SECRET_KEY: change-this-secret-key
+      # SQLite lives on the mounted volume -> survives rebuilds
+      DATABASE_URL: sqlite:////data/nodes.db
+      UPLOAD_FOLDER: /data/uploads
+      DB_DIR: /data
+
+      # ---- polling / thresholds (tune without rebuilding the image) ----
+      PING_INTERVAL: "10"        # seconds between ping cycles
+      PING_TIMEOUT: "1"
+      PING_COUNT: "4"
+      PING_PRIVILEGED: "true"    # needs NET_RAW (below)
+      MAX_CONCURRENT_PINGS: "250"
+      FAIL_THRESHOLD: "3"        # 3 failed cycles = DOWN
+      SUCCESS_THRESHOLD: "2"     # 2 good cycles = UP
+
+    volumes:
+      - ./data:/data
+
+    # ---- ICMP needs a raw socket ----
+    cap_add:
+      - NET_RAW
+
+    # On Linux you can uncomment this instead of `ports:` above.
+    # Container then uses the host network -> pings reach your LAN exactly
+    # like the old Windows/desktop version did (most accurate RTT).
+    # network_mode: host
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/stats"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
